@@ -78,6 +78,7 @@
                     <li><a class="dropdown-item fw-bold py-2 mb-2 rounded-3 text-center" href="#" onclick="naviga('conto')">Gestione Conto</a></li>
                     <li><a class="dropdown-item fw-bold py-2 mb-2 rounded-3 text-center" href="#" onclick="naviga('carta')">Carta di Credito</a></li>
                     <li><a class="dropdown-item fw-bold py-2 mb-2 rounded-3 text-center" href="#" onclick="naviga('ricorrenti')">Pagamenti Ricorrenti</a></li>
+                    <li><a class="dropdown-item fw-bold py-2 mb-2 rounded-3 text-center" href="#" onclick="naviga('prestiti')">Prestiti & Rateazioni</a></li>
                     <li><a class="dropdown-item fw-bold py-2 mb-0 rounded-3 text-center" href="#" onclick="naviga('fondi')">Gestione Fondi</a></li>
                 </ul>
             </div>
@@ -175,6 +176,16 @@
                 <div class="table-container-white"><div class="table-responsive"><table class="table table-sm align-middle" style="font-size: 0.85rem;"><tbody id="ricorrenti-tbody"></tbody></table></div></div>
             </div>
 
+            <div id="prestiti-section" class="section-container hidden">
+                <div class="d-flex justify-content-between align-items-center mb-3 px-2">
+                    <h3 class="fw-bold m-0" style="color: var(--accent-blue);">📉 Prestiti & Rateazioni</h3>
+                    <button onclick="exportToPDF('prestiti')" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold" style="border-color: var(--border-color);">📄 PDF</button>
+                </div>
+                <button id="btn-aggiorna-rate" onclick="aggiornaRatePrestiti(true)" class="btn btn-warning text-dark mb-3 w-100 rounded-pill fw-bold">⚡ Aggiorna rate maturate</button>
+                <button id="btn-nuovo-prestito" onclick="apriModalPrestito()" class="btn btn-outline-primary w-100 rounded-pill fw-bold mb-4" style="border-color: var(--accent-blue); color: var(--accent-blue);">+ Nuovo Prestito / Rata</button>
+                <div class="table-container-white"><div class="table-responsive"><table class="table table-sm align-middle" style="font-size: 0.85rem;"><tbody id="prestiti-tbody"></tbody></table></div></div>
+            </div>
+
             <div id="fondi-section" class="section-container hidden">
                 <div class="d-flex justify-content-between align-items-center mb-3 px-2">
                     <h3 class="fw-bold m-0" style="color: var(--accent-green);">💰 Gestione Fondi</h3>
@@ -241,6 +252,7 @@
 
     <div class="modal fade" id="modalTransazione" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><form id="form-transazione" onsubmit="addTransaction(event)"><input type="hidden" id="trans-id"><div class="form-floating mb-3"><select id="trans-tipo" class="form-select"><option value="uscita">Uscita (-)</option><option value="entrata">Entrata (+)</option></select><label>Tipo Movimento</label></div><div class="form-floating mb-3"><input type="date" id="trans-data" class="form-control" required><label>Data</label></div><div class="form-floating mb-3"><select id="trans-categoria" class="form-select" required><option value="Alimentari">🛒 Alimentari</option><option value="Utenze">💡 Utenze & Bollette</option><option value="Auto">🚗 Auto & Trasporti</option><option value="Casa">🏠 Casa</option><option value="Salute">💊 Salute</option><option value="Svago">🍿 Svago & Ristoranti</option><option value="Personale">🛍️ Shopping Personale</option><option value="Risparmio">💰 Risparmio & Investimenti</option><option value="Reddito">💼 Entrate / Stipendio</option><option value="Altro" selected>📌 Altro</option></select><label>Categoria</label></div><div class="form-floating mb-3"><input type="text" id="trans-causale" class="form-control" placeholder="Causale" required><label>Causale</label></div><div class="form-floating mb-4"><input type="number" id="trans-importo" class="form-control" step="0.01" placeholder="Importo" inputmode="decimal" required><label>Importo (€)</label></div><button type="submit" class="btn btn-primary text-dark w-100 rounded-pill py-3 fw-bold shadow-sm">Salva Movimento</button></form></div></div></div></div>
     <div class="modal fade" id="modalRicorrente" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><form id="form-ricorrenti" onsubmit="addRicorrente(event)"><input type="hidden" id="ric-id"><div class="form-floating mb-3"><select id="ric-tipo" class="form-select"><option value="uscita">Uscita (-)</option><option value="entrata">Entrata (+)</option></select><label>Tipo</label></div><div class="form-floating mb-3"><select id="ric-mese" class="form-select"><option value="attuale">Mese Corrente</option><option value="prossimo">Mese Prossimo</option></select><label>Competenza</label></div><div class="form-floating mb-3"><input type="number" id="ric-giorno" class="form-control" min="1" max="31" placeholder="Giorno" inputmode="numeric" required><label>Giorno Scadenza (1-31)</label></div><div class="form-floating mb-3"><select id="ric-categoria" class="form-select" required><option value="Alimentari">🛒 Alimentari</option><option value="Utenze">💡 Utenze & Bollette</option><option value="Auto">🚗 Auto & Trasporti</option><option value="Casa">🏠 Casa</option><option value="Salute">💊 Salute</option><option value="Svago">🍿 Svago & Ristoranti</option><option value="Personale">🛍️ Shopping Personale</option><option value="Risparmio">💰 Risparmio & Investimenti</option><option value="Reddito">💼 Entrate / Stipendio</option><option value="Altro" selected>📌 Altro</option></select><label>Categoria</label></div><div class="form-floating mb-3"><input type="text" id="ric-causale" class="form-control" placeholder="Causale" required><label>Causale</label></div><div class="form-floating mb-4"><input type="number" id="ric-importo" class="form-control" step="0.01" placeholder="Importo" inputmode="decimal" required><label>Importo (€)</label></div><button type="submit" class="btn btn-warning w-100 rounded-pill py-3 fw-bold text-dark shadow-sm">Salva Configurazione</button></form></div></div></div></div>
+    <div class="modal fade" id="modalPrestito" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><form id="form-prestito" onsubmit="addPrestito(event)"><input type="hidden" id="prest-id"><div class="form-floating mb-3"><input type="text" id="prest-nome" class="form-control" placeholder="Es. Assicurazione, Auto, Elettrodomestico" required><label>Descrizione Prestito / Rata</label></div><div class="form-floating mb-3"><select id="prest-sezione" class="form-select"><option value="conto">🏦 Conto Corrente</option><option value="carta">💳 Carta di Credito</option></select><label>Addebito su</label></div><div class="form-floating mb-3"><input type="date" id="prest-inizio" class="form-control" required><label>Data Inizio</label></div><div class="row g-2 mb-3"><div class="col-6"><div class="form-floating"><input type="number" id="prest-giorno" class="form-control" min="1" max="31" placeholder="Giorno" inputmode="numeric" required><label>Giorno Rata (1-31)</label></div></div><div class="col-6"><div class="form-floating"><input type="number" id="prest-rate" class="form-control" min="1" max="240" placeholder="Rate" inputmode="numeric" required><label>Numero Rate</label></div></div></div><div class="form-floating mb-3"><select id="prest-categoria" class="form-select" required><option value="Alimentari">🛒 Alimentari</option><option value="Utenze">💡 Utenze & Bollette</option><option value="Auto">🚗 Auto & Trasporti</option><option value="Casa">🏠 Casa</option><option value="Salute">💊 Salute</option><option value="Svago">🍿 Svago & Ristoranti</option><option value="Personale">🛍️ Shopping Personale</option><option value="Risparmio">💰 Risparmio & Investimenti</option><option value="Reddito">💼 Entrate / Stipendio</option><option value="Altro" selected>📌 Altro</option></select><label>Categoria</label></div><div class="form-floating mb-3"><select id="prest-destinazione" class="form-select"><option value="saldo" selected>🏦 Saldo Conto / Addebito Standard</option><option value="personale">🐷 Fondo Personale (Autoprestito)</option><option value="risparmi">💎 Fondo Risparmi (Autoprestito)</option></select><label>Destinazione Rata (se Autoprestito)</label></div><div class="form-floating mb-4"><input type="number" id="prest-importo" class="form-control" step="0.01" placeholder="Importo Rata" inputmode="decimal" required><label>Importo Singola Rata (€)</label></div><button type="submit" class="btn btn-primary text-dark w-100 rounded-pill py-3 fw-bold shadow-sm">Salva Prestito</button></form></div></div></div></div>
 
     <div class="position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 1100">
         <div id="main-toast" class="toast align-items-center text-white bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
@@ -253,9 +265,9 @@
 
     <script>
         // === VERSIONE COMPILAZIONE (aggiornare a ogni modifica di index.html) ===
-        const APP_VERSION = "30-11-26";
+        const APP_VERSION = "30-11-26 v3";
 
-        let db = { transazioni: [], ricorrenti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
+        let db = { transazioni: [], ricorrenti: [], prestiti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
         let activeSection = 'home'; let activeViewMode = 'corrente'; let dataChanged = false; let isSubmitting = false; let noteTimeout;
         let isInspectionMode = false;
         let lastRenderedTransazioni = [];
@@ -303,9 +315,10 @@
 
         function sanitizeDatabase() {
             try {
-                if (!db) db = { transazioni: [], ricorrenti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
+                if (!db) db = { transazioni: [], ricorrenti: [], prestiti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
                 if (!Array.isArray(db.transazioni)) db.transazioni = [];
                 if (!Array.isArray(db.ricorrenti)) db.ricorrenti = [];
+                if (!Array.isArray(db.prestiti)) db.prestiti = [];
                 if (!db.fondi) db.fondi = { personale: 0, risparmi: 0 };
                 
                 db.fondi.personale = cleanNumeric(db.fondi.personale); 
@@ -337,6 +350,19 @@
                     if (typeof r.categoria !== 'string') r.categoria = 'Altro';
                     r.importo = cleanNumeric(r.importo);
                     if (!r.ultima_esecuzione || typeof r.ultima_esecuzione !== 'string') r.ultima_esecuzione = "";
+                });
+                db.prestiti.forEach(p => {
+                    if (!p.id || typeof p.id !== 'string' || p.id.length < 15) p.id = generateSecureId();
+                    if (!p.nome || typeof p.nome !== 'string') p.nome = String(p.nome || 'Prestito');
+                    p.sezione = (p.sezione === 'carta') ? 'carta' : 'conto';
+                    if (!p.data_inizio || typeof p.data_inizio !== 'string' || !p.data_inizio.includes('-')) p.data_inizio = getLocalDateString();
+                    p.giorno = parseInt(p.giorno) || 1;
+                    if (p.giorno < 1 || p.giorno > 31) p.giorno = 1;
+                    p.rate_totali = Math.max(1, parseInt(p.rate_totali) || 1);
+                    if (!p.categoria || typeof p.categoria !== 'string') p.categoria = 'Altro';
+                    p.destinazione_rata = (p.destinazione_rata === 'personale' || p.destinazione_rata === 'risparmi') ? p.destinazione_rata : 'saldo';
+                    p.importo_rata = cleanNumeric(p.importo_rata);
+                    p.estinto = !!p.estinto;
                 });
             } catch (e) { console.error("Errore sanitizzazione strutturale:", e); }
         }
@@ -385,6 +411,7 @@
                         const response = await fetch('/api/data');
                         if (response.ok) {
                             db = await response.json(); sanitizeDatabase();
+                            aggiornaRatePrestiti(false);
                             document.getElementById('login-screen').classList.add('hidden'); 
                             document.getElementById('app-screen').classList.remove('hidden');
                             document.getElementById('note-area').value = db.note || ""; 
@@ -410,6 +437,7 @@
 
         function enterApp(startSection = 'home') {
             document.getElementById('sync-screen').classList.add('hidden'); document.getElementById('app-screen').classList.remove('hidden');
+            aggiornaRatePrestiti(false);
             document.getElementById('note-area').value = db.note || ""; document.getElementById('trans-data').value = getLocalDateString();
             populateAnnoFiltri(); naviga(startSection); updateExitButton(); 
         }
@@ -549,12 +577,13 @@
         }
 
         function naviga(sezione) {
-            ['dashboard-view', 'transazioni-section', 'ricorrenti-section', 'fondi-section', 'backup-section'].forEach(id => { document.getElementById(id)?.classList.add('hidden'); });
+            ['dashboard-view', 'transazioni-section', 'ricorrenti-section', 'prestiti-section', 'fondi-section', 'backup-section'].forEach(id => { document.getElementById(id)?.classList.add('hidden'); });
             document.getElementById('fab-add').classList.add('hidden'); activeSection = sezione; document.getElementById('fab-add').innerHTML = (sezione === 'carta') ? '💳' : '+';
             if (sezione === 'home') { document.getElementById('dashboard-view').classList.remove('hidden'); updateDashboard(); }
             else {
                 if (sezione === 'conto' || sezione === 'carta') { document.getElementById('transazioni-section').classList.remove('hidden'); document.getElementById('transazioni-title').innerText = (sezione === 'conto') ? '🏦 Conto' : '💳 Carta'; if(!isInspectionMode) document.getElementById('fab-add').classList.remove('hidden'); renderTable('corrente'); }
-                else if (sezione === 'ricorrenti') { document.getElementById('ricorrenti-section').classList.remove('hidden'); renderRenovations(); } 
+                else if (sezione === 'ricorrenti') { document.getElementById('ricorrenti-section').classList.remove('hidden'); renderRenovations(); }
+                else if (sezione === 'prestiti') { document.getElementById('prestiti-section').classList.remove('hidden'); renderPrestiti(); } 
                 else if (sezione === 'fondi') { document.getElementById('fondi-section').classList.remove('hidden'); updateDashboard(); } 
                 else if (sezione === 'backup') { document.getElementById('backup-section').classList.remove('hidden'); if (isServerMode) { document.getElementById('pc-history-block').classList.remove('hidden'); caricaStoricoBackups(); } mostraTokenEsistente(); }
             }
@@ -807,6 +836,239 @@
                 if (ricalcolaMese !== null && ricalcolaAnno !== null) ricalcolaAddebitoCarta(ricalcolaAnno, ricalcolaMese);
                 saveData(); renderTable(activeViewMode);
             }
+        }
+
+
+        function calcolaDataRata(anno, meseIndex0, giornoDesiderato) {
+            const ultimoGiorno = new Date(anno, meseIndex0 + 1, 0).getDate();
+            const giornoEff = Math.min(giornoDesiderato, ultimoGiorno);
+            return anno + "-" + String(meseIndex0 + 1).padStart(2, '0') + "-" + String(giornoEff).padStart(2, '0');
+        }
+
+        function calcolaDateRatePrestito(p) {
+            const parts = String(p.data_inizio || '').split('-');
+            if (parts.length !== 3) return [];
+            const startY = parseInt(parts[0]);
+            const startM0 = parseInt(parts[1]) - 1;
+            const startDay = parseInt(parts[2]);
+            const totaleRate = Math.max(1, parseInt(p.rate_totali) || 1);
+            const rate = [];
+
+            let offset = 0;
+            for (let i = 0; i < totaleRate; i++) {
+                let dataCand = calcolaDataRata(startY, startM0 + offset, p.giorno);
+                // Se la prima rata cade prima della data di inizio effettiva, parte dal mese successivo
+                if (i === 0 && startDay > p.giorno) {
+                    offset++;
+                    dataCand = calcolaDataRata(startY, startM0 + offset, p.giorno);
+                }
+                rate.push({
+                    numero: i + 1,
+                    data: dataCand,
+                    chiave: `${p.id}::${i + 1}`
+                });
+                offset++;
+            }
+            return rate;
+        }
+
+        function getPrestitoStats(p) {
+            const oggiStr = getLocalDateString();
+            const rate = calcolaDateRatePrestito(p);
+            const maturate = rate.filter(r => r.data <= oggiStr).length;
+            const maturateEff = p.estinto
+                ? db.transazioni.filter(t => t && t.prestitoId === p.id).length
+                : Math.min(rate.length, maturate);
+            const rateResidue = p.estinto ? 0 : Math.max(0, rate.length - maturateEff);
+            const residuo = round2(rateResidue * (p.importo_rata || 0));
+            return { totale: rate.length, maturate: maturateEff, residue: rateResidue, residuo };
+        }
+
+        function aggiornaRatePrestiti(mostraAvvisoVuoto = false) {
+            if (isInspectionMode) return;
+            sanitizeDatabase();
+            const oggiStr = getLocalDateString();
+            const esistenti = new Set(
+                db.transazioni.filter(t => t && t.prestitoChiave).map(t => t.prestitoChiave)
+            );
+            let inserite = 0;
+
+            db.prestiti.forEach(p => {
+                if (!p || p.estinto) return;
+                const rate = calcolaDateRatePrestito(p);
+                rate.forEach(r => {
+                    if (r.data <= oggiStr && !esistenti.has(r.chiave)) {
+                        const impRata = round2(p.importo_rata);
+                        const destFondo = (p.destinazione_rata === 'personale' || p.destinazione_rata === 'risparmi') ? p.destinazione_rata : null;
+                        db.transazioni.push({
+                            id: generateSecureId(),
+                            sezione: p.sezione === 'carta' ? 'carta' : 'conto',
+                            tipo: 'uscita',
+                            data: r.data,
+                            causale: `${p.nome} (Rata ${r.numero}/${p.rate_totali})`,
+                            categoria: p.categoria || 'Altro',
+                            importo: impRata,
+                            confermato: false,
+                            isFondoTransfer: false,
+                            targetFondo: null,
+                            prestitoId: p.id,
+                            prestitoChiave: r.chiave,
+                            prestitoDestinazione: destFondo || 'saldo'
+                        });
+                        if (destFondo) {
+                            db.fondi[destFondo] = round2((db.fondi[destFondo] || 0) + impRata);
+                        }
+                        esistenti.add(r.chiave);
+                        inserite++;
+                    }
+                });
+            });
+
+            if (inserite > 0) {
+                saveData();
+                if (activeSection === 'prestiti') renderPrestiti();
+                if (activeSection === 'conto' || activeSection === 'carta') renderTable(activeViewMode);
+                if (mostraAvvisoVuoto) showToast(`📉 Inserite ${inserite} rate maturate!`);
+            } else if (mostraAvvisoVuoto) {
+                showToast("Nessuna nuova rata maturata da inserire.");
+            }
+        }
+
+        function apriModalPrestito() {
+            if (isInspectionMode) return;
+            document.getElementById('form-prestito').reset();
+            document.getElementById('prest-id').value = '';
+            document.getElementById('prest-inizio').value = getLocalDateString();
+            document.getElementById('prest-sezione').value = 'conto';
+            document.getElementById('prest-destinazione').value = 'saldo';
+            new bootstrap.Modal(document.getElementById('modalPrestito')).show();
+        }
+
+        function editPrestito(id) {
+            if (isInspectionMode) return;
+            const p = db.prestiti.find(x => x.id === id);
+            if (!p) return;
+            document.getElementById('prest-id').value = p.id;
+            document.getElementById('prest-nome').value = p.nome;
+            document.getElementById('prest-sezione').value = p.sezione || 'conto';
+            document.getElementById('prest-inizio').value = p.data_inizio || getLocalDateString();
+            document.getElementById('prest-giorno').value = p.giorno;
+            document.getElementById('prest-rate').value = p.rate_totali;
+            document.getElementById('prest-categoria').value = p.categoria || 'Altro';
+            document.getElementById('prest-destinazione').value = p.destinazione_rata || 'saldo';
+            document.getElementById('prest-importo').value = p.importo_rata;
+            new bootstrap.Modal(document.getElementById('modalPrestito')).show();
+        }
+
+        function addPrestito(e) {
+            e.preventDefault();
+            if (isInspectionMode) return;
+            if (isSubmitting) return;
+            isSubmitting = true; setTimeout(() => isSubmitting = false, 500);
+
+            const id = document.getElementById('prest-id').value;
+            const nome = document.getElementById('prest-nome').value.trim();
+            const sezione = document.getElementById('prest-sezione').value === 'carta' ? 'carta' : 'conto';
+            const dataInizio = document.getElementById('prest-inizio').value;
+            const giorno = parseInt(document.getElementById('prest-giorno').value);
+            const rateTotali = parseInt(document.getElementById('prest-rate').value);
+            const categoria = document.getElementById('prest-categoria').value;
+            const destRaw = document.getElementById('prest-destinazione').value;
+            const destinazioneRata = (destRaw === 'personale' || destRaw === 'risparmi') ? destRaw : 'saldo';
+            const importoRata = round2(parseFloat(document.getElementById('prest-importo').value));
+
+            if (!nome || !dataInizio || isNaN(giorno) || giorno < 1 || giorno > 31 || isNaN(rateTotali) || rateTotali < 1 || isNaN(importoRata) || importoRata <= 0) return;
+
+            const esistente = id ? db.prestiti.find(x => x.id === id) : null;
+            const record = {
+                id: id || generateSecureId(),
+                nome: nome,
+                sezione: sezione,
+                data_inizio: dataInizio,
+                giorno: giorno,
+                rate_totali: rateTotali,
+                categoria: categoria,
+                destinazione_rata: destinazioneRata,
+                importo_rata: importoRata,
+                estinto: esistente ? !!esistente.estinto : false
+            };
+
+            if (id && esistente) {
+                db.prestiti[db.prestiti.findIndex(x => x.id === id)] = record;
+            } else {
+                db.prestiti.push(record);
+            }
+
+            aggiornaRatePrestiti(false);
+            saveData();
+            renderPrestiti();
+            bootstrap.Modal.getInstance(document.getElementById('modalPrestito')).hide();
+            showToast("💾 Prestito salvato e rate aggiornate");
+        }
+
+        function estinguiPrestito(id) {
+            if (isInspectionMode) return;
+            const p = db.prestiti.find(x => x.id === id);
+            if (!p || p.estinto) return;
+            if (confirm(`Estinguere il prestito "${p.nome}"? Le rate già passate restano invariate e non verranno generate rate future.`)) {
+                p.estinto = true;
+                saveData();
+                renderPrestiti();
+                showToast("🔒 Prestito estinto: rate future bloccate");
+            }
+        }
+
+        function delPrestito(id) {
+            if (isInspectionMode) return;
+            if (confirm('Eliminare questo piano prestito dallo specchietto? (Le rate già inserite nei movimenti resteranno invariate)')) {
+                db.prestiti = db.prestiti.filter(x => x.id !== id);
+                saveData();
+                renderPrestiti();
+            }
+        }
+
+        function renderPrestiti() {
+            const tbody = document.getElementById('prestiti-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            if (!Array.isArray(db.prestiti) || db.prestiti.length === 0) {
+                tbody.innerHTML = '<tr><td class="text-center text-muted py-4">Nessun prestito o rateazione configurato.</td></tr>';
+                return;
+            }
+
+            let htmlRighe = '';
+            [...db.prestiti].reverse().forEach(p => {
+                if (!p) return;
+                const info = getPrestitoStats(p);
+                const isCompletato = !p.estinto && info.maturate >= p.rate_totali;
+                const badge = p.estinto
+                    ? '<span class="badge bg-secondary rounded-pill" style="font-size:0.65rem;">Estinto</span>'
+                    : (isCompletato
+                        ? '<span class="badge bg-success rounded-pill" style="font-size:0.65rem;">Completato</span>'
+                        : '<span class="badge bg-info text-dark rounded-pill" style="font-size:0.65rem;">Attivo</span>');
+                const canale = p.sezione === 'carta' ? '💳 Carta' : '🏦 Conto';
+                const destLabel = p.destinazione_rata === 'personale'
+                    ? ' · 🐷 → Fondo Personale'
+                    : (p.destinazione_rata === 'risparmi' ? ' · 💎 → Fondo Risparmi' : '');
+                const tasti = isInspectionMode ? '' : `
+                    ${(!p.estinto && !isCompletato) ? `<button onclick="estinguiPrestito('${p.id}')" class="btn btn-sm btn-outline-warning p-1 px-2" title="Estingui">🔒</button>` : ''}
+                    <button onclick="editPrestito('${p.id}')" class="btn btn-sm btn-link p-0 text-primary fs-5 ms-1" title="Modifica">✎</button>
+                    <button onclick="delPrestito('${p.id}')" class="btn btn-sm btn-link p-0 text-danger fs-5 ms-1" title="Elimina">✖</button>
+                `;
+                htmlRighe += `<tr>
+                    <td>
+                        <div class="fw-bold">${escapeHtml(p.nome)} ${badge}</div>
+                        <small class="text-muted">${canale}${escapeHtml(destLabel)} · G.${p.giorno} · Inizio ${formatDate(p.data_inizio)} · <span class="text-info">${escapeHtml(p.categoria || 'Altro')}</span></small>
+                    </td>
+                    <td class="text-nowrap">
+                        <div class="fw-bold">${info.maturate}/${p.rate_totali} rate</div>
+                        <small class="text-muted">Res. € ${info.residuo.toFixed(2)}</small>
+                    </td>
+                    <td class="uscita text-nowrap">€${p.importo_rata.toFixed(2)}</td>
+                    <td class="text-end text-nowrap">${tasti}</td>
+                </tr>`;
+            });
+            tbody.innerHTML = htmlRighe;
         }
 
         function renderRenovations() { 
@@ -1135,6 +1397,19 @@
                     if (!r) return;
                     const segno = (r.tipo === 'uscita') ? '-€' : '+€';
                     body.push(['G.' + r.giorno, r.causale || '', r.categoria || 'Altro', segno + r.importo.toFixed(2)]);
+                });
+            } else if (type === 'prestiti') {
+                head = [['Prestito', 'Canale / Stato', 'Avanzamento', 'Rata / Residuo']];
+                (db.prestiti || []).forEach(p => {
+                    if (!p) return;
+                    const info = getPrestitoStats(p);
+                    const statoTxt = p.estinto ? 'Estinto' : (info.maturate >= p.rate_totali ? 'Completato' : 'Attivo');
+                    body.push([
+                        p.nome || '',
+                        (p.sezione === 'carta' ? 'Carta' : 'Conto') + ' · ' + statoTxt,
+                        info.maturate + '/' + p.rate_totali + ' rate (G.' + p.giorno + ')',
+                        '€ ' + p.importo_rata.toFixed(2) + ' (Res. € ' + info.residuo.toFixed(2) + ')'
+                    ]);
                 });
             } else {
                 (lastRenderedTransazioni || []).forEach(t => {
