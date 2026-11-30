@@ -253,7 +253,7 @@
 
     <script>
         // === VERSIONE COMPILAZIONE (aggiornare a ogni modifica di index.html) ===
-        const APP_VERSION = "25-11-26 v1";
+        const APP_VERSION = "30-11-26";
 
         let db = { transazioni: [], ricorrenti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
         let activeSection = 'home'; let activeViewMode = 'corrente'; let dataChanged = false; let isSubmitting = false; let noteTimeout;
@@ -771,20 +771,23 @@
             if (!x || !x.data) return;
             const eraConfermato = !!x.confermato;
             const p = x.data.split('-');
+            if (p.length !== 3) return;
             const oldAnno = parseInt(p[0]);
             const oldMese = parseInt(p[1]);
-            let d = new Date(oldAnno, oldMese - 1, parseInt(p[2]));
-            let giornoOriginale = d.getDate();
-            d.setMonth(d.getMonth() + 1);
-            if (d.getDate() !== giornoOriginale) d.setDate(0);
-            x.data = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, '0') + "-" + String(d.getDate()).padStart(2, '0');
+            const nextDate = new Date(oldAnno, oldMese, 1);
+            x.sezione = 'carta';
+            x.data = nextDate.getFullYear() + "-" + String(nextDate.getMonth() + 1).padStart(2, '0') + "-01";
             x.confermato = false;
-            if (x.sezione === 'carta' && eraConfermato && p.length === 3) {
+            const causaleAttuale = String(x.causale || '').trim();
+            if (!/^MP\b/i.test(causaleAttuale)) {
+                x.causale = causaleAttuale ? ("MP " + causaleAttuale) : "MP";
+            }
+            if (eraConfermato) {
                 ricalcolaAddebitoCarta(oldAnno, oldMese);
             }
             saveData();
             renderTable(activeViewMode);
-            showToast("Spesa posticipata di un mese");
+            showToast("Spesa posticipata al 1° del mese prossimo (MP)");
         }
         
         function delT(id) {
