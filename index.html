@@ -179,7 +179,10 @@
             <div id="prestiti-section" class="section-container hidden">
                 <div class="d-flex justify-content-between align-items-center mb-3 px-2">
                     <h3 class="fw-bold m-0" style="color: var(--accent-blue);">📉 Prestiti & Rateazioni</h3>
-                    <button onclick="exportToPDF('prestiti')" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold" style="border-color: var(--border-color);">📄 PDF</button>
+                    <div class="d-flex gap-2">
+                        <button onclick="exportPrestitiToCSV()" class="btn btn-outline-success btn-sm rounded-pill fw-bold" style="border-color: var(--border-color);">📊 CSV</button>
+                        <button onclick="exportToPDF('prestiti')" class="btn btn-outline-secondary btn-sm rounded-pill fw-bold" style="border-color: var(--border-color);">📄 PDF</button>
+                    </div>
                 </div>
                 <button id="btn-aggiorna-rate" onclick="aggiornaRatePrestiti(true)" class="btn btn-warning text-dark mb-3 w-100 rounded-pill fw-bold">⚡ Aggiorna rate maturate</button>
                 <button id="btn-nuovo-prestito" onclick="apriModalPrestito()" class="btn btn-outline-primary w-100 rounded-pill fw-bold mb-4" style="border-color: var(--accent-blue); color: var(--accent-blue);">+ Nuovo Prestito / Rata</button>
@@ -265,7 +268,7 @@
 
     <script>
         // === VERSIONE COMPILAZIONE (aggiornare a ogni modifica di index.html) ===
-        const APP_VERSION = "30-11-26 v3";
+        const APP_VERSION = "30-11-26 v4";
 
         let db = { transazioni: [], ricorrenti: [], prestiti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
         let activeSection = 'home'; let activeViewMode = 'corrente'; let dataChanged = false; let isSubmitting = false; let noteTimeout;
@@ -1336,6 +1339,69 @@
                 if (modificate) { saveData(); renderTable(activeViewMode); }
                 showToast("Nessuna spesa pendente trovata in questo periodo."); 
             }
+        }
+
+        function exportPrestitiToCSV() {
+            if (!Array.isArray(db.prestiti) || db.prestiti.length === 0) {
+                showToast("Nessun prestito da esportare.");
+                return;
+            }
+            const esc = (v) => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const formatDateCSV = (s) => {
+                if (!s || typeof s !== 'string' || !s.includes('-')) return '';
+                const p = s.split('-');
+                return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : s;
+            };
+            const fmtNum = (n) => round2(n).toFixed(2).replace('.', ',');
+            const header = [
+                'Prestito',
+                'Canale',
+                'Destinazione Rata',
+                'Categoria',
+                'Data Inizio',
+                'Giorno Rata',
+                'Rate Maturate',
+                'Rate Totali',
+                'Rate Residue',
+                'Importo Rata',
+                'Residuo Stimato',
+                'Stato'
+            ];
+            const rows = [header.join(';')];
+            db.prestiti.forEach(p => {
+                if (!p) return;
+                const info = getPrestitoStats(p);
+                const statoTxt = p.estinto ? 'Estinto' : (info.maturate >= p.rate_totali ? 'Completato' : 'Attivo');
+                const destTxt = p.destinazione_rata === 'personale'
+                    ? 'Fondo Personale'
+                    : (p.destinazione_rata === 'risparmi' ? 'Fondo Risparmi' : 'Saldo Standard');
+                const row = [
+                    esc(p.nome || ''),
+                    esc(p.sezione === 'carta' ? 'Carta' : 'Conto'),
+                    esc(destTxt),
+                    esc(p.categoria || 'Altro'),
+                    esc(formatDateCSV(p.data_inizio)),
+                    p.giorno || 1,
+                    info.maturate,
+                    p.rate_totali || 1,
+                    info.residue,
+                    fmtNum(p.importo_rata || 0),
+                    fmtNum(info.residuo || 0),
+                    esc(statoTxt)
+                ];
+                rows.push(row.join(';'));
+            });
+            const csvContent = '\uFEFF' + rows.join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Export_prestiti_${getLocalDateString()}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast("📊 File CSV prestiti esportato!");
         }
 
         function exportToCSV() {
