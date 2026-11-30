@@ -256,6 +256,7 @@
     <div class="modal fade" id="modalTransazione" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><form id="form-transazione" onsubmit="addTransaction(event)"><input type="hidden" id="trans-id"><div class="form-floating mb-3"><select id="trans-tipo" class="form-select"><option value="uscita">Uscita (-)</option><option value="entrata">Entrata (+)</option></select><label>Tipo Movimento</label></div><div class="form-floating mb-3"><input type="date" id="trans-data" class="form-control" required><label>Data</label></div><div class="form-floating mb-3"><select id="trans-categoria" class="form-select" required><option value="Alimentari">🛒 Alimentari</option><option value="Utenze">💡 Utenze & Bollette</option><option value="Auto">🚗 Auto & Trasporti</option><option value="Casa">🏠 Casa</option><option value="Salute">💊 Salute</option><option value="Svago">🍿 Svago & Ristoranti</option><option value="Personale">🛍️ Shopping Personale</option><option value="Risparmio">💰 Risparmio & Investimenti</option><option value="Reddito">💼 Entrate / Stipendio</option><option value="Altro" selected>📌 Altro</option></select><label>Categoria</label></div><div class="form-floating mb-3"><input type="text" id="trans-causale" class="form-control" placeholder="Causale" required><label>Causale</label></div><div class="form-floating mb-4"><input type="number" id="trans-importo" class="form-control" step="0.01" placeholder="Importo" inputmode="decimal" required><label>Importo (€)</label></div><button type="submit" class="btn btn-primary text-dark w-100 rounded-pill py-3 fw-bold shadow-sm">Salva Movimento</button></form></div></div></div></div>
     <div class="modal fade" id="modalRicorrente" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><form id="form-ricorrenti" onsubmit="addRicorrente(event)"><input type="hidden" id="ric-id"><div class="form-floating mb-3"><select id="ric-tipo" class="form-select"><option value="uscita">Uscita (-)</option><option value="entrata">Entrata (+)</option></select><label>Tipo</label></div><div class="form-floating mb-3"><select id="ric-mese" class="form-select"><option value="attuale">Mese Corrente</option><option value="prossimo">Mese Prossimo</option></select><label>Competenza</label></div><div class="form-floating mb-3"><input type="number" id="ric-giorno" class="form-control" min="1" max="31" placeholder="Giorno" inputmode="numeric" required><label>Giorno Scadenza (1-31)</label></div><div class="form-floating mb-3"><select id="ric-categoria" class="form-select" required><option value="Alimentari">🛒 Alimentari</option><option value="Utenze">💡 Utenze & Bollette</option><option value="Auto">🚗 Auto & Trasporti</option><option value="Casa">🏠 Casa</option><option value="Salute">💊 Salute</option><option value="Svago">🍿 Svago & Ristoranti</option><option value="Personale">🛍️ Shopping Personale</option><option value="Risparmio">💰 Risparmio & Investimenti</option><option value="Reddito">💼 Entrate / Stipendio</option><option value="Altro" selected>📌 Altro</option></select><label>Categoria</label></div><div class="form-floating mb-3"><input type="text" id="ric-causale" class="form-control" placeholder="Causale" required><label>Causale</label></div><div class="form-floating mb-4"><input type="number" id="ric-importo" class="form-control" step="0.01" placeholder="Importo" inputmode="decimal" required><label>Importo (€)</label></div><button type="submit" class="btn btn-warning w-100 rounded-pill py-3 fw-bold text-dark shadow-sm">Salva Configurazione</button></form></div></div></div></div>
     <div class="modal fade" id="modalPrestito" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><form id="form-prestito" onsubmit="addPrestito(event)"><input type="hidden" id="prest-id"><div class="form-floating mb-3"><input type="text" id="prest-nome" class="form-control" placeholder="Es. Assicurazione, Auto, Elettrodomestico" required><label>Descrizione Prestito / Rata</label></div><div class="form-floating mb-3"><select id="prest-sezione" class="form-select"><option value="conto">🏦 Conto Corrente</option><option value="carta">💳 Carta di Credito</option></select><label>Addebito su</label></div><div class="form-floating mb-3"><input type="date" id="prest-inizio" class="form-control" required><label>Data Inizio</label></div><div class="row g-2 mb-3"><div class="col-6"><div class="form-floating"><input type="number" id="prest-giorno" class="form-control" min="1" max="31" placeholder="Giorno" inputmode="numeric" required><label>Giorno Rata (1-31)</label></div></div><div class="col-6"><div class="form-floating"><input type="number" id="prest-rate" class="form-control" min="1" max="240" placeholder="Rate" inputmode="numeric" required><label>Numero Rate</label></div></div></div><div class="form-floating mb-3"><select id="prest-categoria" class="form-select" required><option value="Alimentari">🛒 Alimentari</option><option value="Utenze">💡 Utenze & Bollette</option><option value="Auto">🚗 Auto & Trasporti</option><option value="Casa">🏠 Casa</option><option value="Salute">💊 Salute</option><option value="Svago">🍿 Svago & Ristoranti</option><option value="Personale">🛍️ Shopping Personale</option><option value="Risparmio">💰 Risparmio & Investimenti</option><option value="Reddito">💼 Entrate / Stipendio</option><option value="Altro" selected>📌 Altro</option></select><label>Categoria</label></div><div class="form-floating mb-3"><select id="prest-destinazione" class="form-select"><option value="saldo" selected>🏦 Saldo Conto / Addebito Standard</option><option value="personale">🐷 Fondo Personale (Autoprestito)</option><option value="risparmi">💎 Fondo Risparmi (Autoprestito)</option></select><label>Destinazione Rata (se Autoprestito)</label></div><div class="form-floating mb-4"><input type="number" id="prest-importo" class="form-control" step="0.01" placeholder="Importo Rata" inputmode="decimal" required><label>Importo Singola Rata (€)</label></div><button type="submit" class="btn btn-primary text-dark w-100 rounded-pill py-3 fw-bold shadow-sm">Salva Prestito</button></form></div></div></div></div>
+    <div class="modal fade" id="modalEstinzione" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-body"><h5 class="fw-bold mb-3" style="color: var(--accent-orange);">🔒 Estinzione Anticipata Prestito</h5><form id="form-estinzione" onsubmit="confermaEstinzionePrestito(event)"><input type="hidden" id="est-id"><div id="est-riepilogo" class="small text-muted mb-3"></div><div class="form-floating mb-3"><input type="date" id="est-data" class="form-control" required><label>Data Estinzione</label></div><div class="form-floating mb-3"><input type="number" id="est-importo" class="form-control" step="0.01" placeholder="Importo Estinzione" inputmode="decimal" required><label>Importo Estinzione (€)</label></div><div class="form-floating mb-3"><select id="est-origine" class="form-select"><option value="conto" selected>🏦 Saldo Conto Corrente</option><option value="carta">💳 Carta di Credito</option><option value="personale">🐷 Fondo Personale</option><option value="risparmi">💎 Fondo Risparmi</option></select><label>Da dove prendo i soldi</label></div><div class="form-floating mb-4"><select id="est-destinazione" class="form-select"><option value="finanziaria" selected>🏛️ Finanziaria / Chiusura Esterna</option><option value="personale">🐷 Fondo Personale (Rientro Autoprestito)</option><option value="risparmi">💎 Fondo Risparmi (Rientro Autoprestito)</option></select><label>Dove devono andare i soldi</label></div><button type="submit" class="btn btn-warning text-dark w-100 rounded-pill py-3 fw-bold shadow-sm">Conferma Estinzione</button></form></div></div></div></div>
 
     <div class="position-fixed bottom-0 start-50 translate-middle-x p-3" style="z-index: 1100">
         <div id="main-toast" class="toast align-items-center text-white bg-dark border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
@@ -268,7 +269,7 @@
 
     <script>
         // === VERSIONE COMPILAZIONE (aggiornare a ogni modifica di index.html) ===
-        const APP_VERSION = "30-11-26 v5";
+        const APP_VERSION = "30-11-26 v6";
 
         let db = { transazioni: [], ricorrenti: [], prestiti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
         let activeSection = 'home'; let activeViewMode = 'corrente'; let dataChanged = false; let isSubmitting = false; let noteTimeout;
@@ -1013,12 +1014,79 @@
             if (isInspectionMode) return;
             const p = db.prestiti.find(x => x.id === id);
             if (!p) return;
-            if (confirm(`Estinguere e rimuovere il prestito "${p.nome}" dall'elenco prestiti? Le rate già contabilizzate restano invariate e non verranno generate rate future.`)) {
-                db.prestiti = db.prestiti.filter(x => x.id !== id);
-                saveData();
-                renderPrestiti();
-                showToast("🔒 Prestito estinto e rimosso dall'elenco");
+            const info = getPrestitoStats(p);
+            document.getElementById('est-id').value = p.id;
+            document.getElementById('est-riepilogo').innerHTML = `Piano: <strong class="text-white">${escapeHtml(p.nome)}</strong> · Rate residue: <strong class="text-info">${info.residue}/${info.totale}</strong> · Residuo stimato: <strong class="text-warning">€ ${info.residuo.toFixed(2)}</strong>`;
+            document.getElementById('est-data').value = getLocalDateString();
+            document.getElementById('est-importo').value = info.residuo > 0 ? info.residuo.toFixed(2) : '';
+            document.getElementById('est-origine').value = (p.sezione === 'carta') ? 'carta' : 'conto';
+            document.getElementById('est-destinazione').value = (p.destinazione_rata === 'personale' || p.destinazione_rata === 'risparmi') ? p.destinazione_rata : 'finanziaria';
+            new bootstrap.Modal(document.getElementById('modalEstinzione')).show();
+        }
+
+        function confermaEstinzionePrestito(e) {
+            e.preventDefault();
+            if (isInspectionMode) return;
+            if (isSubmitting) return;
+            isSubmitting = true; setTimeout(() => isSubmitting = false, 500);
+
+            const id = document.getElementById('est-id').value;
+            const p = db.prestiti.find(x => x.id === id);
+            if (!p) return;
+
+            const dataEst = document.getElementById('est-data').value || getLocalDateString();
+            const importoEst = round2(parseFloat(document.getElementById('est-importo').value));
+            const origine = document.getElementById('est-origine').value;
+            const destinazione = document.getElementById('est-destinazione').value;
+
+            if (isNaN(importoEst) || importoEst <= 0) {
+                showToast("⚠️ Inserisci un importo di estinzione valido.");
+                return;
             }
+
+            if (origine === 'personale' || origine === 'risparmi') {
+                if (importoEst > (db.fondi[origine] || 0)) {
+                    showToast(`⚠️ Fondi ${origine} insufficienti per l'estinzione!`);
+                    return;
+                }
+                db.fondi[origine] = round2((db.fondi[origine] || 0) - importoEst);
+                db.transazioni.push({
+                    id: generateSecureId(),
+                    sezione: 'conto',
+                    tipo: 'entrata',
+                    data: dataEst,
+                    causale: `Prelievo Fondo ${origine} per estinzione ${p.nome}`,
+                    categoria: p.categoria || 'Risparmio',
+                    importo: importoEst,
+                    confermato: true,
+                    isFondoTransfer: true,
+                    targetFondo: origine
+                });
+            } else {
+                const sezOrigine = (origine === 'carta') ? 'carta' : 'conto';
+                db.transazioni.push({
+                    id: generateSecureId(),
+                    sezione: sezOrigine,
+                    tipo: 'uscita',
+                    data: dataEst,
+                    causale: `Estinzione anticipata ${p.nome}`,
+                    categoria: p.categoria || 'Altro',
+                    importo: importoEst,
+                    confermato: false,
+                    isFondoTransfer: false,
+                    targetFondo: null
+                });
+            }
+
+            if (destinazione === 'personale' || destinazione === 'risparmi') {
+                db.fondi[destinazione] = round2((db.fondi[destinazione] || 0) + importoEst);
+            }
+
+            db.prestiti = db.prestiti.filter(x => x.id !== id);
+            saveData();
+            renderPrestiti();
+            bootstrap.Modal.getInstance(document.getElementById('modalEstinzione')).hide();
+            showToast("🔒 Prestito estinto e rimosso dall'elenco");
         }
 
         function delPrestito(id) {
