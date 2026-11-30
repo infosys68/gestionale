@@ -268,7 +268,7 @@
 
     <script>
         // === VERSIONE COMPILAZIONE (aggiornare a ogni modifica di index.html) ===
-        const APP_VERSION = "30-11-26 v4";
+        const APP_VERSION = "30-11-26 v5";
 
         let db = { transazioni: [], ricorrenti: [], prestiti: [], fondi: { personale: 0, risparmi: 0 }, note: "", last_update: "", timestamp: 0 };
         let activeSection = 'home'; let activeViewMode = 'corrente'; let dataChanged = false; let isSubmitting = false; let noteTimeout;
@@ -1012,12 +1012,12 @@
         function estinguiPrestito(id) {
             if (isInspectionMode) return;
             const p = db.prestiti.find(x => x.id === id);
-            if (!p || p.estinto) return;
-            if (confirm(`Estinguere il prestito "${p.nome}"? Le rate già passate restano invariate e non verranno generate rate future.`)) {
-                p.estinto = true;
+            if (!p) return;
+            if (confirm(`Estinguere e rimuovere il prestito "${p.nome}" dall'elenco prestiti? Le rate già contabilizzate restano invariate e non verranno generate rate future.`)) {
+                db.prestiti = db.prestiti.filter(x => x.id !== id);
                 saveData();
                 renderPrestiti();
-                showToast("🔒 Prestito estinto: rate future bloccate");
+                showToast("🔒 Prestito estinto e rimosso dall'elenco");
             }
         }
 
@@ -1371,7 +1371,7 @@
             db.prestiti.forEach(p => {
                 if (!p) return;
                 const info = getPrestitoStats(p);
-                const statoTxt = p.estinto ? 'Estinto' : (info.maturate >= p.rate_totali ? 'Completato' : 'Attivo');
+                const statoTxt = info.maturate >= p.rate_totali ? 'Completato' : 'Attivo';
                 const destTxt = p.destinazione_rata === 'personale'
                     ? 'Fondo Personale'
                     : (p.destinazione_rata === 'risparmi' ? 'Fondo Risparmi' : 'Saldo Standard');
@@ -1469,7 +1469,7 @@
                 (db.prestiti || []).forEach(p => {
                     if (!p) return;
                     const info = getPrestitoStats(p);
-                    const statoTxt = p.estinto ? 'Estinto' : (info.maturate >= p.rate_totali ? 'Completato' : 'Attivo');
+                    const statoTxt = info.maturate >= p.rate_totali ? 'Completato' : 'Attivo';
                     body.push([
                         p.nome || '',
                         (p.sezione === 'carta' ? 'Carta' : 'Conto') + ' · ' + statoTxt,
